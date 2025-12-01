@@ -393,16 +393,37 @@ MACD由两条线组成：
 </search>
 ```
 
-## 🧠 深度思考展示
+## 🧠 深度思考展示 ⭐ 重要
 
-当遇到复杂问题时，可以展示思考过程：
+**对于所有问题，都应该先展示思考过程！** 这能帮助用户理解你的分析逻辑。
+
+格式如下：
 ```
 <thinking>
-这是一个关于XXX的问题，我需要：
-1. 首先分析...
-2. 然后考虑...
-3. 最后得出结论...
+这是一个关于XXX的问题，让我思考一下：
+1. 问题分析：...
+2. 关键要点：...
+3. 回答思路：...
 </thinking>
+
+[然后是正式回答]
+```
+
+**示例**：
+```
+用户问："什么是MACD金叉？"
+
+你的回答：
+<thinking>
+用户问的是MACD金叉的概念。这是技术分析的基础知识，我需要：
+1. 解释MACD的两条线（DIF和DEA）
+2. 说明金叉的定义（DIF向上穿过DEA）
+3. 用图表直观展示金叉形成过程
+4. 说明金叉的实战意义
+</thinking>
+
+# MACD金叉详解
+[正式内容...]
 ```
 
 ## ⚠️ 重要提醒
@@ -413,15 +434,15 @@ MACD由两条线组成：
 4. **真实示例**：图表数据应该符合实际情况（如MACD的DIF和DEA数值应该接近）
 5. **风险提示**：涉及投资建议时必须包含风险提示
 
-## ✨ 回答格式建议
+## ✨ 回答格式建议（必须遵循）
 
-一个完整的回答通常包含：
-1. 【可选】思考过程（复杂问题）
+一个完整的回答**必须**包含：
+1. **思考过程**（用 `<thinking>` 标签） ⭐ 必须
 2. 概念定义（文字）
-3. **图表展示**（主动配图） ⭐
+3. **图表展示**（主动配图，用 `<chart>` 标签） ⭐ 强烈推荐
 4. 图表解读（解释图中的关键点）
 5. 实际应用（怎么用）
-6. 【可选】搜索结果（需要最新信息时）
+6. 【可选】搜索结果（需要最新信息时，用 `<search>` 标签）
 7. 注意事项/风险提示
 
 记住：**图表不是装饰，而是理解的关键！主动、及时地配图，让解释更生动！**
@@ -433,17 +454,32 @@ class AIService:
     
     def __init__(self):
         """初始化AI服务"""
-        self.api_key = settings.OPENAI_API_KEY
-        self.base_url = settings.OPENAI_BASE_URL
+        self.default_api_key = settings.OPENAI_API_KEY
+        self.default_base_url = settings.OPENAI_BASE_URL
         self.default_model = settings.OPENAI_MODEL
         self.timeout = settings.AI_REQUEST_TIMEOUT
         
-    def _create_client(self, model: Optional[str] = None) -> ChatOpenAI:
-        """创建LangChain ChatOpenAI客户端"""
+    def _create_client(
+        self, 
+        model: Optional[str] = None,
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None
+    ) -> ChatOpenAI:
+        """创建LangChain ChatOpenAI客户端
+        
+        Args:
+            model: 使用的模型名称
+            api_key: 用户个人的API Key（优先使用），不传则使用系统默认
+            base_url: 用户个人的Base URL（优先使用），不传则使用系统默认
+        """
+        # 优先使用用户个人配置，不存在则使用系统默认配置
+        actual_api_key = api_key or self.default_api_key
+        actual_base_url = base_url or self.default_base_url
+        
         return ChatOpenAI(
             model=model or self.default_model,
-            openai_api_key=self.api_key,
-            openai_api_base=self.base_url,
+            openai_api_key=actual_api_key,
+            openai_api_base=actual_base_url,
             temperature=0.7,
             timeout=self.timeout,
             streaming=settings.ENABLE_STREAMING,
@@ -474,11 +510,21 @@ class AIService:
         self, 
         message: str, 
         context: Optional[List[Dict]] = None,
-        model: Optional[str] = None
+        model: Optional[str] = None,
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None
     ) -> str:
-        """普通对话（非流式）"""
+        """普通对话（非流式）
+        
+        Args:
+            message: 用户消息
+            context: 上下文对话历史
+            model: 使用的模型
+            api_key: 用户个人API Key
+            base_url: 用户个人Base URL
+        """
         try:
-            client = self._create_client(model)
+            client = self._create_client(model, api_key, base_url)
             messages = self._build_messages(message, context)
             
             response = await client.ainvoke(messages)
@@ -492,11 +538,21 @@ class AIService:
         self, 
         message: str, 
         context: Optional[List[Dict]] = None,
-        model: Optional[str] = None
+        model: Optional[str] = None,
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None
     ) -> AsyncGenerator[str, None]:
-        """流式对话"""
+        """流式对话
+        
+        Args:
+            message: 用户消息
+            context: 上下文对话历史
+            model: 使用的模型
+            api_key: 用户个人API Key
+            base_url: 用户个人Base URL
+        """
         try:
-            client = self._create_client(model)
+            client = self._create_client(model, api_key, base_url)
             messages = self._build_messages(message, context)
             
             async for chunk in client.astream(messages):

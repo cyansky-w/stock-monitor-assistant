@@ -41,6 +41,7 @@ services:
     command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
     volumes:
       - ./backend:/app
+      - ./user_configs:/app/user_configs  # 挂载用户配置目录到本地（敏感数据存储）
     ports:
       - "8000:8000"
     depends_on:
@@ -53,7 +54,10 @@ services:
       REDIS_URL: redis://redis:6379  # 容器内部还是6379
       SECRET_KEY: your-secret-key-change-in-production-2025
       LOG_LEVEL: INFO
-      # AI 配置 (Phase 2)
+      # 用户配置存储目录（敏感数据本地存储）
+      USER_CONFIG_DIR: /app/user_configs
+      CONFIG_ENCRYPTION_KEY: change-this-to-a-strong-secret-key-2025
+      # AI 配置 (Phase 2 - 系统默认配置)
       OPENAI_API_KEY: sk-ttqgHOyFupdKAVFvbl2esUS7pqMIpRUkNhssS5KEupDroKBo
       OPENAI_BASE_URL: https://api.huiaigc.com/v1
       OPENAI_MODEL: gpt-5.1-thinking-all

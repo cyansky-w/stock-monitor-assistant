@@ -88,3 +88,32 @@ class ModelsResponse(BaseModel):
     """可用模型列表响应"""
     models: list[str]
     default_model: str
+
+
+# 用户配置相关模式
+class UserConfigRead(BaseModel):
+    """用户配置读取模式"""
+    user_id: uuid.UUID
+    deploy_mode: str
+    push_enabled: bool
+    market_open_notify: bool
+    theme: str
+    openai_api_key: Optional[str] = None
+    openai_base_url: Optional[str] = None
+    openai_model: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+    
+    class Config:
+        from_attributes = True
+
+
+class UserConfigUpdate(BaseModel):
+    """用户配置更新模式"""
+    deploy_mode: Optional[str] = None
+    push_enabled: Optional[bool] = None
+    market_open_notify: Optional[bool] = None
+    theme: Optional[str] = None
+    openai_api_key: Optional[str] = None
+    openai_base_url: Optional[str] = None
+    openai_model: Optional[str] = None

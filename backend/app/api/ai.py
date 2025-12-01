@@ -7,6 +7,7 @@ from app.models.user import User
 from app.services.users import current_active_user
 from app.services.ai_service import ai_service
 from app.services.conversation_service import conversation_service
+from app.services.user_config_service import user_config_service
 from app.api.schemas import (
     ChatRequest,
     ChatResponse,
@@ -40,6 +41,9 @@ async def chat(
         # 获取上下文
         context = await conversation_service.get_context(db, session_id)
         
+        # 获取用户配置
+        user_config = await user_config_service.get_or_create_user_config(db, user.id)
+        
         # 保存用户消息
         await conversation_service.save_message(
             db=db,
@@ -50,12 +54,17 @@ async def chat(
             model=request.model
         )
         
-        # 调用AI
+        # 调用AI（使用用户个人配置）
         response_content = await ai_service.chat(
             message=request.message,
             context=context,
-            model=request.model
+            model=request.model or user_config.openai_model,
+            api_key=user_config.openai_api_key,
+            base_url=user_config.openai_base_url
         )
+        
+        # 确定使用的模型
+        used_model = request.model or user_config.openai_model or settings.OPENAI_MODEL
         
         # 保存AI响应
         await conversation_service.save_message(
@@ -64,13 +73,13 @@ async def chat(
             session_id=session_id,
             role="assistant",
             content=response_content,
-            model=request.model or settings.OPENAI_MODEL
+            model=used_model
         )
         
         return ChatResponse(
             content=response_content,
             session_id=session_id,
-            model=request.model or settings.OPENAI_MODEL
+            model=used_model
         )
         
     except Exception as e:
@@ -98,6 +107,9 @@ async def chat_stream(
             # 获取上下文
             context = await conversation_service.get_context(db, session_id)
             
+            # 获取用户配置
+            user_config = await user_config_service.get_or_create_user_config(db, user.id)
+            
             # 保存用户消息
             await conversation_service.save_message(
                 db=db,
@@ -114,15 +126,20 @@ async def chat_stream(
             # 收集完整响应
             full_response = ""
             
-            # 流式调用AI
+            # 流式调用AI（使用用户个人配置）
             async for chunk in ai_service.chat_stream(
                 message=request.message,
                 context=context,
-                model=request.model
+                model=request.model or user_config.openai_model,
+                api_key=user_config.openai_api_key,
+                base_url=user_config.openai_base_url
             ):
                 full_response += chunk
                 # 发送chunk
                 yield f"data: {json.dumps({'type': 'content', 'content': chunk})}\n\n"
+            
+            # 确定使用的模型
+            used_model = request.model or user_config.openai_model or settings.OPENAI_MODEL
             
             # 保存AI完整响应
             await conversation_service.save_message(
@@ -131,7 +148,7 @@ async def chat_stream(
                 session_id=session_id,
                 role="assistant",
                 content=full_response,
-                model=request.model or settings.OPENAI_MODEL
+                model=used_model
             )
             
             # 发送结束标志

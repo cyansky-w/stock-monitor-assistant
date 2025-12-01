@@ -84,10 +84,12 @@ async def health_check():
 from app.api import auth_router
 from app.api.admin import router as admin_router
 from app.api.ai import router as ai_router
+from app.api.user_config import router as user_config_router
 
 app.include_router(auth_router, prefix=settings.API_V1_PREFIX)
 app.include_router(admin_router, prefix=settings.API_V1_PREFIX)
 app.include_router(ai_router, prefix=settings.API_V1_PREFIX)
+app.include_router(user_config_router, prefix=settings.API_V1_PREFIX)
 
 if __name__ == "__main__":
     import uvicorn

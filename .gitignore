@@ -142,6 +142,10 @@ temp/
 *.key
 *.cert
 
+# 用户配置目录（包含加密的API Key等敏感信息）
+user_configs/
+*.enc
+
 # MacOS
 .DS_Store
 .AppleDouble

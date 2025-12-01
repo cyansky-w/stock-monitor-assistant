@@ -17,6 +17,7 @@ aiosqlite==0.19.0  # SQLite异步驱动（开发用）
 python-jose[cryptography]==3.3.0
 passlib==1.7.4
 bcrypt==3.2.0  # 锁定版本，兼容 passlib 1.7.4
+cryptography>=41.0.0  # 用于本地配置文件加密
 
 # 环境变量管理
 python-dotenv==1.0.0

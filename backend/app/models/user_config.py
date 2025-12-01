@@ -52,6 +52,28 @@ class UserConfig(Base):
         comment="主题（light/dark）"
     )
     
+    # AI 配置（用户个人）
+    openai_api_key: Mapped[Optional[str]] = mapped_column(
+        String(255),
+        nullable=True,
+        default=None,
+        comment="用户个人的OpenAI API Key（可选，不填则使用系统默认）"
+    )
+    
+    openai_base_url: Mapped[Optional[str]] = mapped_column(
+        String(255),
+        nullable=True,
+        default=None,
+        comment="用户个人的OpenAI Base URL（可选，不填则使用系统默认）"
+    )
+    
+    openai_model: Mapped[Optional[str]] = mapped_column(
+        String(50),
+        nullable=True,
+        default=None,
+        comment="用户偏好的AI模型（可选，不填则使用系统默认）"
+    )
+    
     # 时间戳
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
