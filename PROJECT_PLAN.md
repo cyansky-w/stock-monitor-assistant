@@ -81,7 +81,9 @@
 │   ├── 技术形态识别 (突破/回调)
 │   └── 消息推送 (桌面/手机通知)
 │
-├── 4. AI智能体 (25%) ⭐核心
+├── 4. AI智能体 (25%) ⭐核心优先
+│   ├── **金融知识问答** (Phase 2 优先实现，验证AI能力)
+│   │   └── AI自动识别并回答基础知识问题
 │   ├── 行情解读 (多股对比分析)
 │   ├── 策略建议 (买入/卖出时机)
 │   ├── 新闻舆情分析
@@ -233,7 +235,7 @@ WebSocket /ws/alerts               # 实时预警推送
 
 ### 5.5 AI智能体
 ```
-POST   /api/ai/chat                # 对话接口
+POST   /api/ai/chat                # 对话接口（智能体自动判断问题类型）
 GET    /api/ai/analyze/{stock_code}  # 单股分析
 POST   /api/ai/compare             # 多股对比
 GET    /api/ai/strategy            # 策略建议
@@ -342,6 +344,14 @@ App (MaterialApp)
 
 ## 🚀 七、开发阶段规划
 
+**开发策略说明**：
+- 🎯 **Phase 2 优先验证 AI 核心能力**，降低技术风险
+- 📊 金融知识问答不依赖复杂数据源，便于快速验证
+- 🔄 验证成功后再接入实时数据，逐步完善AI功能
+- ⚡ 采用"先核心后辅助"的开发顺序，确保项目价值最大化
+
+---
+
 ### Phase 1: 基础框架搭建 (Week 1-2)
 
 **后端任务**
@@ -365,7 +375,32 @@ App (MaterialApp)
 
 ---
 
-### Phase 2: 自选股 + 行情展示 (Week 3-4)
+### Phase 2: AI智能体基础验证 (Week 3-4) ⭐优先验证
+
+**后端任务**
+- [ ] 集成LangChain框架
+- [ ] 配置OpenAI/Claude API
+- [ ] 金融知识问答Prompt设计
+- [ ] 实现基础对话接口 (支持流式响应)
+- [ ] 对话历史管理
+- [ ] 智能识别问题类型（知识问答 vs 股票分析）
+
+**前端任务**
+- [ ] AI对话页面UI
+- [ ] 流式消息展示
+- [ ] Markdown渲染
+- [ ] 快捷问题模板（金融知识类）
+- [ ] 对话历史显示
+
+**交付物**
+- ✅ 用户可以提问金融基础知识（如：什么是K线、MACD怎么看）
+- ✅ AI自动识别并详细回答
+- ✅ 流式响应体验流畅
+- ✅ **验证AI集成可行性，为后续功能奠定基础**
+
+---
+
+### Phase 3: 自选股 + 行情展示 (Week 5-6)
 
 **后端任务**
 - [ ] 集成FinanceMCP SDK
@@ -388,7 +423,40 @@ App (MaterialApp)
 
 ---
 
-### Phase 3: 预警系统 (Week 5-6)
+### Phase 4: AI智能体完整功能 (Week 7-9) ⭐核心
+
+**后端任务**
+- [ ] 股票分析Prompt优化
+- [ ] 工具函数封装（与实时数据对接）
+  - get_realtime_quote (实时行情)
+  - get_kline_data (K线数据)
+  - get_news (新闻快讯)
+  - get_sentiment (舆情分析)
+  - calculate_indicators (技术指标)
+- [ ] 增强智能路由机制
+  - 根据问题自动选择合适的工具组合
+  - 多股对比分析能力
+- [ ] 策略建议生成
+- [ ] 风险评估模块
+
+**前端任务**
+- [ ] 优化AI对话交互
+- [ ] 添加股票分析类快捷模板
+  - 分析单只股票
+  - 对比多只股票
+  - 技术指标分析
+- [ ] 展示数据来源和分析依据
+- [ ] 风险提示高亮显示
+
+**交付物**
+- ✅ AI可以分析具体股票（基于实时数据）
+- ✅ AI返回股票分析报告（含技术面、基本面）
+- ✅ AI提供买卖建议（含风险提示）
+- ✅ 支持多股对比分析
+
+---
+
+### Phase 5: 预警系统 (Week 10-11)
 
 **后端任务**
 - [ ] 预警规则引擎
@@ -414,35 +482,7 @@ App (MaterialApp)
 
 ---
 
-### Phase 4: AI智能体 (Week 7-9) ⭐核心
-
-**后端任务**
-- [ ] LangChain智能体框架
-- [ ] Prompt模板设计
-- [ ] 工具函数封装
-  - get_realtime_quote (实时行情)
-  - get_kline_data (K线数据)
-  - get_news (新闻快讯)
-  - get_sentiment (舆情分析)
-  - calculate_indicators (技术指标)
-- [ ] 对话上下文管理
-- [ ] 流式响应接口
-
-**前端任务**
-- [ ] AI对话页面
-- [ ] 流式消息展示
-- [ ] Markdown渲染
-- [ ] 快捷问题模板
-- [ ] 对话历史管理
-
-**交付物**
-- ✅ 用户可以用自然语言提问
-- ✅ AI返回股票分析报告
-- ✅ AI提供买卖建议
-
----
-
-### Phase 5: 数据看板 + 优化 (Week 10-11)
+### Phase 6: 数据看板 + 优化 (Week 12-13)
 
 **后端任务**
 - [ ] 集成金十API (快讯)
@@ -465,7 +505,7 @@ App (MaterialApp)
 
 ---
 
-### Phase 6: 测试 + 部署 (Week 12)
+### Phase 7: 测试 + 部署 (Week 14-15)
 
 **测试任务**
 - [ ] 单元测试 (后端关键逻辑)
@@ -528,21 +568,81 @@ tools = [
 # Prompt模板
 system_prompt = """
 你是一位专业的股票分析助手，具备以下能力：
-1. 实时行情解读
+1. 实时行情解读和技术分析
 2. 技术指标分析（MACD、KDJ、RSI等）
 3. 新闻舆情分析
 4. 风险评估和策略建议
+5. 金融基础知识解答（自动识别知识类问题并详细解答）
+
+重要说明：
+- 当用户询问股票分析问题时，使用工具获取实时数据进行分析
+- 当用户询问金融知识问题（如"什么是K线"、"MACD怎么看"）时，直接用你的知识详细解答
+- 自动识别问题类型，无需用户指定
 
 回答要求：
 - 使用中文
-- 客观理性，避免过度乐观/悲观
-- 提供数据支撑
-- 必须包含风险提示
+- 对于股票分析：客观理性，提供数据支撑，必须包含风险提示
+- 对于知识问答：通俗易懂，结合实例，层次清晰
 - 格式清晰，使用Markdown
 """
 ```
 
-### 8.2 异动检测算法
+### 8.2 智能路由示例
+
+```python
+class StockAssistantAgent:
+    """股票助手智能体"""
+    
+    def __init__(self):
+        self.llm = ChatOpenAI(model="gpt-3.5-turbo")
+        self.tools = self._init_tools()
+        self.agent = create_openai_functions_agent(
+            llm=self.llm,
+            tools=self.tools,
+            prompt=self._get_system_prompt()
+        )
+    
+    def _init_tools(self):
+        """初始化工具（只用于股票分析）"""
+        return [
+            Tool(
+                name="获取实时行情",
+                func=get_realtime_quote,
+                description="获取股票实时数据，用于分析具体股票"
+            ),
+            Tool(
+                name="获取K线数据",
+                func=get_kline_data,
+                description="获取K线数据，用于技术分析"
+            ),
+            # ... 其他工具
+        ]
+    
+    def chat(self, user_message: str, session_id: str) -> str:
+        """
+        处理用户消息
+        智能体会自动判断：
+        - 如果是股票分析问题，会调用工具获取数据
+        - 如果是知识类问题，会直接用AI知识回答
+        """
+        response = self.agent.invoke({
+            "input": user_message,
+            "chat_history": self._get_history(session_id)
+        })
+        return response["output"]
+
+# 使用示例
+agent = StockAssistantAgent()
+
+# 股票分析问题 - 会自动调用工具
+agent.chat("分析一下比亚迪今天的走势", session_id="xxx")
+
+# 知识类问题 - 不调用工具，直接用AI知识回答
+agent.chat("什么是K线图？", session_id="xxx")
+agent.chat("MACD金叉是什么意思？", session_id="xxx")
+```
+
+### 8.3 异动检测算法
 
 ```python
 class AnomalyDetector:
@@ -570,7 +670,7 @@ class AnomalyDetector:
             return True, f"突破压力位 {resistance}"
 ```
 
-### 8.3 WebSocket推送架构
+### 8.4 WebSocket推送架构
 
 ```python
 from fastapi import WebSocket
@@ -726,20 +826,25 @@ XUEQIU_CONFIG = {
 
 ## 🎯 十一、里程碑与验收标准
 
-### Milestone 1: MVP版本 (Week 6)
+### Milestone 1: AI能力验证版 (Week 4)
 - ✅ 用户注册登录
+- ✅ AI金融知识问答
+- ✅ 流式对话体验
+- ✅ **验证AI集成可行性**
+
+### Milestone 2: MVP版本 (Week 9)
 - ✅ 自选股管理
 - ✅ 实时行情展示
-- ✅ 基础价格预警
+- ✅ AI股票分析（基于实时数据）
+- ✅ 策略建议和风险评估
 
-### Milestone 2: 完整版 (Week 10)
-- ✅ AI智能体对话
+### Milestone 3: 完整版 (Week 13)
 - ✅ 异动预警
 - ✅ 数据看板
 - ✅ 新闻快讯
-
-### Milestone 3: 生产版 (Week 12)
 - ✅ 性能优化
+
+### Milestone 4: 生产版 (Week 15)
 - ✅ 测试覆盖
 - ✅ 文档完善
 - ✅ 生产部署
@@ -827,6 +932,11 @@ db-rollback: cd backend && alembic downgrade -1
 ---
 
 **项目启动日期**: 2025年11月30日  
-**预计完成日期**: 2026年2月21日 (12周)  
+**预计完成日期**: 2026年3月7日 (15周)  
 **当前状态**: 📋 规划阶段
+
+**调整说明**：
+- ✅ **Phase 2 优先验证AI能力**，降低技术风险
+- ✅ Phase 3-7 顺延，保持各阶段功能完整性
+
 

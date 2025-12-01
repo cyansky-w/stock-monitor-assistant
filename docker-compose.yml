@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # PostgreSQL数据库
+  db:
+    image: postgres:15-alpine
+    container_name: stock-monitor-db
+    environment:
+      POSTGRES_DB: stock_monitor
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: stock_monitor_2025
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d stock_monitor"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - stock-monitor-network
+
+  # Redis缓存（使用6250端口避免Windows保留端口）
+  redis:
+    image: redis:7-alpine
+    container_name: stock-monitor-redis
+    ports:
+      - "6250:6379"  # 宿主机6250映射到容器6379
+    volumes:
+      - redis_data:/data
+    networks:
+      - stock-monitor-network
+
+  # FastAPI后端
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stock-monitor-backend
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql+asyncpg://admin:stock_monitor_2025@db:5432/stock_monitor
+      REDIS_URL: redis://redis:6379  # 容器内部还是6379
+      SECRET_KEY: your-secret-key-change-in-production-2025
+      LOG_LEVEL: INFO
+      # AI 配置 (Phase 2)
+      OPENAI_API_KEY: sk-ttqgHOyFupdKAVFvbl2esUS7pqMIpRUkNhssS5KEupDroKBo
+      OPENAI_BASE_URL: https://api.huiaigc.com/v1
+      OPENAI_MODEL: gpt-5.1-thinking-all
+      ENABLE_STREAMING: "True"
+    networks:
+      - stock-monitor-network
+    restart: unless-stopped
+
+  # pgAdmin数据库管理工具
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: stock-monitor-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@stockmonitor.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - db
+    networks:
+      - stock-monitor-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  pgadmin_data:
+
+networks:
+  stock-monitor-network:
+    driver: bridge

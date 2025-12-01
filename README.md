@@ -5,6 +5,7 @@
 ## ✨ 核心特性
 
 - 🤖 **AI智能分析**：基于LangChain的智能体，提供专业股票分析和策略建议
+- 📚 **金融知识问答**：AI自动识别问题类型，解答炒股基础、K线图解读、技术指标等问题
 - ⚡ **实时预警**：异动监控、涨跌停提醒、大单追踪
 - 📊 **多维数据**：整合多数据源，提供全面市场视角
 - 💻 **跨平台**：支持Windows桌面和Android移动端
@@ -35,65 +36,65 @@ stock-monitor-assistant/
 
 ## 🚀 快速开始
 
-### 环境要求
+> 📖 **完整启动指南**: [GETTING_STARTED.md](GETTING_STARTED.md)
 
-- Python 3.11+
-- Flutter 3.16+
-- PostgreSQL 15+ / MySQL 8.0+
-- Docker & Docker Compose（可选）
-
-### 使用Docker（推荐）
+### 方式一：使用 Docker（推荐）
 
 ```bash
 # 1. 克隆项目
 git clone <repository_url>
 cd stock-monitor-assistant
 
-# 2. 启动服务
+# 2. 启动所有服务
 docker-compose up -d
 
 # 3. 访问应用
 # 后端API: http://localhost:8000
 # API文档: http://localhost:8000/docs
+# 管理后台: http://localhost:5050 (pgAdmin)
 ```
 
-### 手动安装
+### 方式二：使用快速启动脚本
 
-**后端设置**
-
+**Windows**:
 ```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+# 一键初始化环境
+scripts\setup_all.bat
 
-# 配置数据库（修改.env文件）
-cp .env.example .env
+# 启动后端
+scripts\start_backend.bat
 
-# 运行迁移
-alembic upgrade head
+# 启动 Flutter 前端
+scripts\start_flutter.bat
 
-# 启动服务
-uvicorn main:app --reload
+# 启动管理后台（可选）
+scripts\start_admin.bat
 ```
 
-**前端设置**
-
+**macOS/Linux**:
 ```bash
-cd frontend
-flutter pub get
+# 一键初始化环境
+./scripts/setup_all.sh
 
-# Windows桌面版
-flutter run -d windows
+# 启动后端
+./scripts/start_backend.sh
 
-# Android版（需要连接设备或模拟器）
-flutter run -d android
+# 启动 Flutter 前端
+./scripts/start_flutter.sh
+
+# 启动管理后台（可选）
+./scripts/start_admin.sh
 ```
+
+### 方式三：手动安装
+
+详细步骤请查看 [完整启动指南](GETTING_STARTED.md)
 
 ## 📖 文档
 
 - [项目规划](PROJECT_PLAN.md) - 完整的功能设计和开发计划
 - [开发规则](DEV_RULES.md) - 编码规范和架构约束
+- [开发进度](DEVELOPMENT_PROGRESS.md) - 实时开发进度追踪和任务管理
 - [API文档](http://localhost:8000/docs) - 启动后端后访问
 
 ## 🔧 开发命令
@@ -142,6 +143,7 @@ cd frontend && flutter build apk --release      # Android
 - [ ] LangChain智能体
 - [ ] 对话接口
 - [ ] 工具函数集成
+- [ ] 金融知识问答能力（AI自动识别）
 
 ### Phase 5: 数据看板 + 优化 (Week 10-11)
 - [ ] 市场热点
@@ -192,4 +194,5 @@ MIT License
 **当前状态**: 📋 规划阶段  
 **项目启动**: 2025年11月30日  
 **预计完成**: 2026年2月21日
+
 

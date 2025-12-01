@@ -1,0 +1,52 @@
+# FastAPI框架
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.4.2  # 锁定兼容版本
+
+# 认证系统
+fastapi-users[sqlalchemy]==12.1.2
+fastapi-users-db-sqlalchemy==6.0.1
+
+# 数据库
+sqlalchemy==2.0.23
+alembic==1.12.1
+asyncpg==0.29.0  # PostgreSQL异步驱动
+aiosqlite==0.19.0  # SQLite异步驱动（开发用）
+
+# JWT和密码哈希
+python-jose[cryptography]==3.3.0
+passlib==1.7.4
+bcrypt==3.2.0  # 锁定版本，兼容 passlib 1.7.4
+
+# 环境变量管理
+python-dotenv==1.0.0
+pydantic-settings==2.1.0
+
+# Redis（可选）
+redis==5.0.1
+hiredis==2.2.3
+
+# HTTP客户端（用于数据源集成）
+httpx==0.25.2
+aiohttp==3.9.1
+
+# 工具库
+python-multipart==0.0.6  # 文件上传支持
+
+# AI/LangChain（Phase 2开始使用）
+langchain>=0.1.0
+langchain-openai>=0.0.5
+openai>=1.0.0
+
+# 日志和监控
+python-json-logger==2.0.7
+
+# 测试
+pytest==7.4.3
+pytest-asyncio==0.21.1
+httpx==0.25.2  # 测试客户端
+
+# 代码质量
+black==23.12.0
+flake8==6.1.0
+
